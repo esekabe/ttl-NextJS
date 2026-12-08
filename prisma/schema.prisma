@@ -1,0 +1,275 @@
+// Base de datos local (SQLite, un archivo). Los valores de tipo "enum" se guardan como texto y
+// se validan en la aplicación (ver src/server/enums.ts).
+// Prisma 7: la URL se configura en prisma.config.ts (migraciones) y en src/server/db.ts (adaptador).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id           String    @id @default(uuid())
+  email        String    @unique
+  name         String
+  passwordHash String
+  phone        String?
+  isActive     Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  deletedAt    DateTime?
+
+  roles           UserRole[]
+  sessions        Session[]
+  passwordResets  PasswordResetToken[]
+  preferences     NotificationPreference?
+  registrations   EventRegistration[]
+  favorites       Favorite[]
+  organizedEvents Event[]               @relation("EventOrganizer")
+  prayerRequests  PrayerRequest[]       @relation("PrayerOwner")
+  assignedPrayers PrayerRequest[]       @relation("PrayerAssignee")
+  prayerFollowUps PrayerFollowUp[]
+  dataRequests    DataRequest[]
+  pushTokens      PushToken[]
+  auditLogs       AuditLog[]
+}
+
+// Valores: USUARIO, MIEMBRO, LIDER, PASTORAL, EDITOR, ADMIN
+model Role {
+  id    String     @id @default(uuid())
+  name  String     @unique
+  users UserRole[]
+}
+
+model UserRole {
+  userId     String
+  roleId     String
+  assignedAt DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role       Role     @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId])
+}
+
+// Token de recuperación de contraseña: sólo se guarda su hash, vence y se usa una vez.
+model PasswordResetToken {
+  id        String    @id @default(uuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Session {
+  id        String   @id @default(uuid())
+  userId    String
+  tokenHash String   @unique
+  userAgent String?
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// Opt-in: todas las preferencias arrancan desactivadas.
+model NotificationPreference {
+  userId    String   @id
+  events    Boolean  @default(false)
+  sermons   Boolean  @default(false)
+  news      Boolean  @default(false)
+  prayer    Boolean  @default(false)
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// platform: IOS, ANDROID, WEB
+// - IOS / ANDROID: token de Expo Push (ExponentPushToken[...]) de la app nativa.
+// - WEB: "token" es el endpoint de la suscripción Web Push; p256dh y auth son sus claves.
+model PushToken {
+  id         String   @id @default(uuid())
+  userId     String
+  token      String   @unique
+  platform   String
+  p256dh     String?
+  auth       String?
+  createdAt  DateTime @default(now())
+  lastSeenAt DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// topic: EVENTS, SERMONS, NEWS, PRAYER
+model NotificationLog {
+  id          String   @id @default(uuid())
+  topic       String
+  title       String
+  body        String
+  recipients  Int
+  delivered   Int      @default(0)
+  createdById String?
+  createdAt   DateTime @default(now())
+}
+
+// kind: REUNION, EVENTO, CONFERENCIA
+model Event {
+  id          String   @id @default(uuid())
+  title       String
+  kind        String
+  date        DateTime
+  time        String
+  startsAt    DateTime // Inicio real en UTC, calculado a partir de date + time (America/Argentina/Cordoba)
+  place       String
+  description String
+  capacity    Int
+  organizerId String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  organizer     User?               @relation("EventOrganizer", fields: [organizerId], references: [id], onDelete: SetNull)
+  registrations EventRegistration[]
+
+  @@index([date])
+}
+
+model EventRegistration {
+  id        String   @id @default(uuid())
+  eventId   String
+  userId    String
+  createdAt DateTime @default(now())
+  // Marcas de recordatorio enviado: evitan duplicados aunque el job corra varias veces.
+  remind24hSentAt DateTime?
+  remind2hSentAt  DateTime?
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, userId])
+  @@index([userId])
+}
+
+// status: DRAFT, PUBLISHED. tags: texto ",etiqueta1,etiqueta2," (ver joinTags en src/common/enums.ts)
+model Sermon {
+  id           String    @id @default(uuid())
+  title        String
+  series       String
+  speaker      String
+  date         DateTime
+  summary      String
+  tags         String    @default("")
+  videoUrl     String
+  thumbnailUrl String?
+  status       String    @default("DRAFT")
+  publishedAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  favorites Favorite[]
+
+  @@index([status, date])
+}
+
+model Favorite {
+  userId    String
+  sermonId  String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sermon    Sermon   @relation(fields: [sermonId], references: [id], onDelete: Cascade)
+
+  @@id([userId, sermonId])
+}
+
+model NewsPost {
+  id          String    @id @default(uuid())
+  title       String
+  body        String
+  status      String    @default("DRAFT")
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([status, publishedAt])
+}
+
+model PrayerSlot {
+  id        String   @id @default(uuid())
+  day       String
+  time      String
+  title     String
+  place     String
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+// status: RECIBIDA, ASIGNADA, EN_SEGUIMIENTO, CERRADA
+model PrayerRequest {
+  id                 String    @id @default(uuid())
+  ownerId            String
+  assignedToId       String?
+  text               String
+  status             String    @default("RECIBIDA")
+  contactRequested   Boolean   @default(false)
+  shareWithCommunity Boolean   @default(false)
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+  deletedAt          DateTime?
+
+  owner     User              @relation("PrayerOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  assignee  User?             @relation("PrayerAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  followUps PrayerFollowUp[]
+
+  @@index([ownerId])
+  @@index([assignedToId, status])
+}
+
+model PrayerFollowUp {
+  id         String        @id @default(uuid())
+  requestId  String
+  authorId   String
+  fromStatus String
+  toStatus   String
+  note       String?
+  createdAt  DateTime      @default(now())
+  request    PrayerRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  author     User          @relation(fields: [authorId], references: [id], onDelete: Cascade)
+}
+
+// kind: EXPORT, DELETE. status: PENDIENTE, PROCESADA
+model DataRequest {
+  id        String   @id @default(uuid())
+  userId    String
+  kind      String
+  status    String   @default("PENDIENTE")
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// Configuración editable desde la app de administración (por ejemplo, transmisión en vivo).
+model Setting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  actorId   String?
+  action    String
+  entity    String
+  entityId  String?
+  metadata  Json?
+  createdAt DateTime @default(now())
+  actor     User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([entity, entityId])
+}

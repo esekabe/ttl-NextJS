@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+/* Paleta provisional (la misma de la app móvil): reemplazar con la identidad visual validada por TTL. */
+@theme {
+  --color-primary: #1f3a5f;
+  --color-primary-light: #e8eef6;
+  --color-accent: #c98a1b;
+  --color-background: #f6f6f4;
+  --color-surface: #ffffff;
+  --color-text: #1c1c1e;
+  --color-muted: #5f6670;
+  --color-border: #e2e4e8;
+  --color-danger: #b42318;
+  --color-success: #067647;
+  --radius-card: 12px;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--color-background);
+  color: var(--color-text);
+}
+
+/* Foco visible para navegación con teclado (accesibilidad). */
+:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
