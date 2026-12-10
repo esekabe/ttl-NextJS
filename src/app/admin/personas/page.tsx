@@ -18,7 +18,7 @@ export default async function PersonasAdmin({ searchParams }: { searchParams: Pr
 
   return (
     <div className="space-y-4">
-      <PageTitle>Personas</PageTitle>
+      <PageTitle overline="Gestión">Personas</PageTitle>
       <form className="grid gap-3 rounded-card border border-border bg-surface p-4 sm:grid-cols-[1fr_auto_auto] sm:items-end" role="search">
         <div className="space-y-1.5">
           <label htmlFor="q" className="block text-sm font-semibold">

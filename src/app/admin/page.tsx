@@ -15,7 +15,7 @@ export default async function AdminHome() {
 
   return (
     <div className="space-y-4">
-      <PageTitle
+      <PageTitle overline="Gestión"
         subtitle={
           isAdmin
             ? 'Tenés acceso completo al panel.'

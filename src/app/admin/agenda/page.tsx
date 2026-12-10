@@ -20,7 +20,7 @@ export default async function AgendaAdmin() {
 
   return (
     <div className="space-y-4">
-      <PageTitle subtitle={isEditor ? undefined : 'Actividades que organizás.'}>Agenda</PageTitle>
+      <PageTitle overline="Gestión" subtitle={isEditor ? undefined : 'Actividades que organizás.'}>Gestión de actividades</PageTitle>
       {isEditor ? <ButtonLink href="/admin/agenda/nueva">Nueva actividad</ButtonLink> : null}
       {events.length === 0 ? (
         <EmptyState title={isEditor ? 'No hay actividades cargadas' : 'No tenés actividades asignadas'} />

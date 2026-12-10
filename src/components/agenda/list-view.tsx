@@ -1,47 +1,49 @@
-import { dayNumber, longDayTitle, monthShort, todayCordoba, weekdayShort } from '@/lib/calendar';
+import Link from 'next/link';
 
-import { EventCard } from './month-view';
-import type { CalEvent } from './shared';
+import { dayNumber, longDayTitle, monthShort, todayCordoba } from '@/lib/calendar';
+import { EVENT_KIND_LABELS } from '@/lib/types';
 
-// Vista de lista (la "Agenda" de Google Calendar): días con actividades del mes, con cupos e inscripción.
-export function ListView({ events }: { events: CalEvent[] }) {
+import { editHref, seatsLabel, type CalEvent } from './shared';
+
+// Vista de lista: filas con fecha, horario, lugar y cupos, como "Próximos encuentros" de la maqueta.
+export function ListView({ events, returnTo }: { events: CalEvent[]; returnTo: string }) {
   const today = todayCordoba();
-  const days = [...new Set(events.map((event) => event.day))];
-
-  if (days.length === 0) {
-    return (
-      <div className="rounded-card border border-dashed border-border bg-surface p-8 text-center">
-        <p className="font-semibold text-text">No hay actividades en este período</p>
-        <p className="text-sm text-muted">Probá con el mes siguiente o activá otros tipos de actividad.</p>
-      </div>
-    );
+  if (events.length === 0) {
+    return <p className="pt-empty">No hay actividades en este período. Probá con el mes siguiente o mostrá otros tipos.</p>;
   }
-
   return (
-    <ol className="divide-y divide-border rounded-card border border-border bg-surface">
-      {days.map((day) => {
-        const isToday = day === today;
+    <div>
+      {events.map((event) => {
+        const full = event.remaining === 0 && !event.registered;
         return (
-          <li key={day} className={`flex gap-3 p-3 sm:gap-5 sm:p-4 ${day < today ? 'opacity-60' : ''}`}>
-            <div className="w-14 shrink-0 text-center" aria-label={longDayTitle(day)}>
-              <p className={`text-[11px] font-medium tracking-wide ${isToday ? 'text-primary' : 'text-muted'}`}>{weekdayShort(day)}</p>
-              <p className={`mx-auto grid size-10 place-items-center rounded-full text-xl ${isToday ? 'bg-primary text-white' : 'text-text'}`}>
-                {dayNumber(day)}
-              </p>
-              <p className="text-[11px] uppercase text-muted">{monthShort(day)}</p>
+          <div key={event.id} className={`pt-row ${event.day < today ? 'opacity-60' : ''}`}>
+            <div className="pt-date" aria-label={longDayTitle(event.day)}>
+              {dayNumber(event.day)}
+              <small>{monthShort(event.day)}</small>
             </div>
-            <ul className="min-w-0 flex-1 space-y-2">
-              {events
-                .filter((event) => event.day === day)
-                .map((event) => (
-                  <li key={event.id}>
-                    <EventCard event={event} />
-                  </li>
-                ))}
-            </ul>
-          </li>
+            <div className="pt-grow">
+              <strong>
+                {event.registered ? '✓ ' : ''}
+                {event.title}
+              </strong>
+              <span className="pt-muted first-letter:uppercase">
+                {longDayTitle(event.day).split(' ')[0]} · {event.time} hs · {event.place} · {EVENT_KIND_LABELS[event.kind]}
+              </span>
+            </div>
+            <span className={`pt-status ${full ? 'pending' : ''}`}>{seatsLabel(event)}</span>
+            <div className="pt-actions">
+              <Link className="pt-btn alt sm" href={`/agenda/${event.id}`}>
+                Ver
+              </Link>
+              {event.canEdit ? (
+                <Link className="pt-btn pale sm" href={editHref(event.id, returnTo)} aria-label={`Editar ${event.title}`}>
+                  Editar
+                </Link>
+              ) : null}
+            </div>
+          </div>
         );
       })}
-    </ol>
+    </div>
   );
 }

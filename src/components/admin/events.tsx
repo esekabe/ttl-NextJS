@@ -30,12 +30,15 @@ export function EventEditor({
   leaders,
   canChooseLeader,
   registered,
+  returnTo,
 }: {
   id: string | null;
   initial: EventForm;
   leaders: { id: string; name: string }[];
   canChooseLeader: boolean;
   registered: number;
+  /** Página a la que se vuelve al guardar (por ejemplo, el calendario en el día elegido). */
+  returnTo?: string | null;
 }) {
   const { busy, notice, run, router } = useAction();
   const [form, setForm] = useState(initial);
@@ -56,7 +59,8 @@ export function EventEditor({
     // Sólo editores y administradores pueden asignar o cambiar el líder responsable.
     if (canChooseLeader && form.organizerId) body.organizerId = form.organizerId;
     const ok = await run(() => api(id ? `/events/${id}` : '/events', { method: id ? 'PATCH' : 'POST', body }), id ? 'Cambios guardados.' : undefined);
-    if (ok && !id) router.push('/admin/agenda');
+    if (ok && returnTo) router.push(returnTo);
+    else if (ok && !id) router.push('/admin/agenda');
   };
 
   return (
@@ -92,8 +96,8 @@ export function EventEditor({
         <Button type="submit" loading={busy}>
           {id ? 'Guardar cambios' : 'Crear actividad'}
         </Button>
-        <ButtonLink href="/admin/agenda" variant="ghost">
-          Volver
+        <ButtonLink href={returnTo ?? '/admin/agenda'} variant="ghost">
+          {returnTo ? 'Cancelar' : 'Volver'}
         </ButtonLink>
       </div>
     </form>

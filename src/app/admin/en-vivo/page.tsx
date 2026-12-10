@@ -13,7 +13,7 @@ export default async function EnVivoAdmin() {
   if (!allowed) return <Forbidden />;
   return (
     <div className="space-y-4">
-      <PageTitle subtitle='Al activarla, el inicio muestra el aviso "EN VIVO" con el enlace indicado.'>Transmisión en vivo</PageTitle>
+      <PageTitle overline="Gestión" subtitle='Al activarla, el inicio muestra el aviso "EN VIVO" con el enlace indicado.'>Transmisión en vivo</PageTitle>
       <LiveForm initial={await getLive()} />
     </div>
   );

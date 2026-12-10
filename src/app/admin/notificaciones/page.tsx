@@ -17,7 +17,7 @@ export default async function NotificacionesAdmin() {
   const sent = await history({ limit: 50 });
   return (
     <div className="space-y-4">
-      <PageTitle subtitle="Sólo llegan a quienes activaron ese tipo de aviso. Las de oración son individuales y no se difunden desde aquí.">
+      <PageTitle overline="Gestión" subtitle="Sólo llegan a quienes activaron ese tipo de aviso. Las de oración son individuales y no se difunden desde aquí.">
         Notificaciones
       </PageTitle>
       <BroadcastForm />

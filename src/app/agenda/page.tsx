@@ -1,15 +1,14 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 
+import { DayDialogProvider } from '@/components/agenda/day-dialog';
 import { MonthView } from '@/components/agenda/month-view';
-import { ALL_KINDS, type CalEvent } from '@/components/agenda/shared';
+import { agendaHref, ALL_KINDS, type CalEvent } from '@/components/agenda/shared';
+import { PageTitle } from '@/components/ui';
 import { ListView } from '@/components/agenda/list-view';
-import { MobileKindFilters, Sidebar } from '@/components/agenda/sidebar';
 import { Toolbar } from '@/components/agenda/toolbar';
 import { WeekView } from '@/components/agenda/week-view';
-import { Icon } from '@/components/icons';
 import { isoDay } from '@/lib/dates';
-import { isValidDay, rangeFor, sameMonth, todayCordoba, type View } from '@/lib/calendar';
+import { isValidDay, rangeFor, todayCordoba, type View } from '@/lib/calendar';
 import type { EventKind } from '@/lib/types';
 import { hasRole } from '@/server/auth';
 import { RoleName } from '@/server/enums';
@@ -45,6 +44,9 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
     myRegistrations(user.id),
   ]);
   const registered = new Set(mine.map((event) => event.id));
+  // Crear: editores y administradores. Editar: además, el líder en las actividades que organiza (la API lo vuelve a verificar).
+  const canCreate = hasRole(user, RoleName.EDITOR, RoleName.ADMIN);
+  const isLeader = hasRole(user, RoleName.LIDER);
   const events: CalEvent[] = rows.map((event) => ({
     id: event.id,
     title: event.title,
@@ -55,32 +57,26 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
     capacity: event.capacity,
     remaining: event.remaining,
     registered: registered.has(event.id),
+    canEdit: canCreate || (isLeader && event.organizerId === user.id),
   }));
 
-  // Día elegido al abrir el mes: la fecha pedida, hoy, o el primer día con actividades del mes.
-  const firstInMonth = events.find((event) => sameMonth(event.day, day))?.day;
-  const initialSelected = search.fecha && isValidDay(search.fecha) ? day : sameMonth(today, day) ? today : (firstInMonth ?? `${day.slice(0, 7)}-01`);
-  const canCreate = hasRole(user, RoleName.EDITOR, RoleName.ADMIN);
+
+  const returnTo = agendaHref({ view, day, kinds });
 
   return (
-    <div className="flex gap-6">
-      <Sidebar view={view} day={day} kinds={kinds} daysWithEvents={new Set(events.map((event) => event.day))} canCreate={canCreate} />
-      <div className="min-w-0 flex-1 space-y-4">
-        <Toolbar view={view} day={day} kinds={kinds} />
-        <MobileKindFilters view={view} day={day} kinds={kinds} />
-        {view === 'mes' ? <MonthView key={`${day}-${kinds.join()}`} day={day} events={events} initialSelected={initialSelected} /> : null}
-        {view === 'semana' ? <WeekView day={day} events={events} /> : null}
-        {view === 'lista' ? <ListView events={events} /> : null}
-        <p className="text-xs text-muted lg:hidden">Horarios en hora de Córdoba. Las actividades con ✓ son las tuyas.</p>
-        {canCreate ? (
-          <Link
-            href="/admin/agenda/nueva"
-            aria-label="Crear actividad"
-            className="fixed bottom-20 right-4 z-20 grid size-14 place-items-center rounded-2xl bg-surface text-accent shadow-lg ring-1 ring-border lg:hidden">
-            <Icon name="plus" width={28} height={28} />
-          </Link>
-        ) : null}
-      </div>
-    </div>
+    <>
+      <PageTitle overline="Mi TTL / Agenda" subtitle="Encuentros y actividades de la casa. Tocá un día para ver sus actividades.">
+        Calendario
+      </PageTitle>
+      <section className="pt-card ttl-calendar">
+        <Toolbar view={view} day={day} kinds={kinds} canCreate={canCreate} />
+        <DayDialogProvider events={events} canCreate={canCreate} view={view} kinds={kinds}>
+          {view === 'mes' ? <MonthView day={day} events={events} /> : null}
+          {view === 'semana' ? <WeekView day={day} events={events} canCreate={canCreate} returnTo={returnTo} /> : null}
+          {view === 'lista' ? <ListView events={events} returnTo={returnTo} /> : null}
+        </DayDialogProvider>
+        <p className="pt-muted">Horarios en hora de Córdoba. Las actividades con ✓ son las tuyas.</p>
+      </section>
+    </>
   );
 }

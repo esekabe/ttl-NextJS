@@ -35,7 +35,7 @@ export default async function EditarContenido({ params }: { params: Promise<{ ki
     return (
       <div className="space-y-4">
         <BackLink href="/admin/contenidos">Contenidos</BackLink>
-        <PageTitle>{isNew ? 'Nueva prédica' : 'Editar prédica'}</PageTitle>
+        <PageTitle overline="Gestión">{isNew ? 'Nueva prédica' : 'Editar prédica'}</PageTitle>
         <SermonEditor
           id={s?.id ?? null}
           initial={{
@@ -57,7 +57,7 @@ export default async function EditarContenido({ params }: { params: Promise<{ ki
   return (
     <div className="space-y-4">
       <BackLink href="/admin/contenidos">Contenidos</BackLink>
-      <PageTitle>{isNew ? 'Nueva noticia' : 'Editar noticia'}</PageTitle>
+      <PageTitle overline="Gestión">{isNew ? 'Nueva noticia' : 'Editar noticia'}</PageTitle>
       <NewsEditor id={n?.id ?? null} initial={{ title: n?.title ?? '', body: n?.body ?? '' }} />
     </div>
   );

@@ -43,15 +43,18 @@ Variables para desactivar la preparación automática: `DB_AUTO_MIGRATE=false` y
 
 El esquema es el mismo. Copiá `ttl-api/prisma/dev.db` a `ttl-NextJs/prisma/dev.db` antes de `npm run dev`: al arrancar sólo se agrega la migración de Web Push (dos columnas nuevas en `PushToken`) y no se cargan datos de ejemplo porque la base ya tiene usuarios. Las fechas se leen en el mismo formato que usaba Prisma 6.
 
-## Acceso
+## Diseño y acceso
 
-La app exige iniciar sesión: la primera pantalla es `/ingresar` (iniciar sesión o crear cuenta) y después se entra al inicio, o a la página que se había pedido. Sólo `/ingresar`, `/recuperar` y `/restablecer` se ven sin sesión (lo controlan `src/proxy.ts` y `src/app/layout.tsx`). La API `/api/v1` mantiene sus endpoints públicos para otros clientes.
+El diseño sigue la maqueta **TTL Córdoba v7**: monocromo (#f4f4f4 / #111), tipografía Barlow (archivos en `public/fonts`, sin depender de Google Fonts) y el logo en `public/ttl-logo.svg`. Los estilos de la maqueta están en `src/app/ttl-site.css` (sitio público, todo bajo `.ttl-site`) y `src/app/ttl-portal.css` (portal Mi TTL, clases `pt-*` y calendario `ttl-cal-*`); Tailwind se usa para el resto.
 
-El perfil se abre desde el botón **Mi perfil** (arriba a la derecha): al pasar el mouse o tocarlo muestra **Editar perfil** y **Cerrar sesión**.
+- **Sitio público** (`/` sin sesión, y siempre en `/sitio`): portada, Nuestra casa, Vida de la casa (Hechos 2:42), encuentros reales de la agenda con filtros y panel de detalle, mensajes, visita y preguntas frecuentes. **Ingresar a Mi TTL** lleva a `/ingresar`; **Inscribirme** pide iniciar sesión y vuelve a la actividad.
+- **Mi TTL** (con sesión): barra lateral oscura con *Mi espacio* (Inicio, Agenda, Formación y mensajes, Conectar y oración, Bandeja pastoral, Mi perfil) y *Gestión* según el rol (Resumen, Gestión de actividades, Comunicaciones y contenido, Notificaciones, Transmisión en vivo, Personas, Peticiones de oración, Solicitudes de datos, Seguimiento). En celulares la barra se abre con el botón ☰.
+- Sin sesión sólo se ven `/`, `/sitio`, `/ingresar`, `/recuperar` y `/restablecer` (lo controlan `src/proxy.ts` y `src/app/layout.tsx`). Cerrar sesión vuelve al sitio público. La API `/api/v1` mantiene sus endpoints públicos para otros clientes.
+- **Mi perfil** (arriba a la derecha) muestra **Editar perfil** y **Cerrar sesión** al pasar el mouse o tocarlo.
 
 ## Agenda (vista de calendario)
 
-`/agenda` tiene estética de Google Calendar: botón **Hoy**, flechas para moverse, vistas **Mes**, **Semana** y **Lista**, un color por tipo (azul reuniones, ámbar eventos, violeta conferencias) y, en pantallas grandes, una barra lateral con mini calendario y filtros por tipo. Las actividades en las que estás inscripto se ven en color sólido con ✓; al tocar una se abre su detalle para inscribirse o cancelar. Editores y administradores ven el botón **Crear**. El estado vive en la URL (`/agenda?vista=semana&fecha=2026-12-08&tipos=REUNION,EVENTO`), así que se puede compartir un enlace a una semana concreta. Como las actividades no tienen hora de fin, en la vista Semana se dibujan con una duración estimada de 90 minutos.
+`/agenda` tiene estética de calendario: botón **Hoy**, flechas, vistas **Mes**, **Semana** (franjas horarias 07–23) y **Lista**, filtros por tipo (Reuniones, Eventos, Conferencias, en tonos de gris) y ✓ en las actividades en las que estás inscripto. Al tocar un día se abre un panel lateral con la lista de sus actividades. Editores y administradores ven **+ Crear actividad** (también con el **+** de cada franja horaria en la vista Semana, que carga fecha y hora) y **Editar** en cada actividad; un líder ve **Editar** sólo en las que organiza. Al guardar se vuelve al calendario en ese día. El estado vive en la URL (`/agenda?vista=semana&fecha=2026-12-08&tipos=REUNION,EVENTO`).
 
 ## Usuarios de prueba
 
@@ -136,5 +139,3 @@ Con `npm start` corren solos cada 5 minutos (24 h y 2 h antes, idempotentes). En
 - Identidad visual oficial de TTL (paleta e ícono actuales son provisionales).
 - Documentación OpenAPI: NestJS la generaba en `/docs`; acá no hay equivalente automático todavía.
 - Backups y restauración documentados.
-#   t t l - N e x t J S  
- 

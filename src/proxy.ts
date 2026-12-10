@@ -48,7 +48,7 @@ function page(request: NextRequest) {
   if (!isPublicPage(pathname) && !request.cookies.get(SESSION_COOKIE)?.value) {
     const url = request.nextUrl.clone();
     url.pathname = '/ingresar';
-    url.search = pathname === '/' ? '' : `?next=${encodeURIComponent(pathname + search)}`;
+    url.search = `?next=${encodeURIComponent(pathname + search)}`;
     return NextResponse.redirect(url);
   }
   // La ruta pedida llega al layout raíz para que pueda redirigir si la sesión resultó inválida.
@@ -62,6 +62,6 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Todo menos archivos estáticos, el manifiesto, el service worker y los íconos.
-  matcher: ['/((?!_next/static|_next/image|manifest.webmanifest|sw.js|offline.html|favicon.png|apple-touch-icon.png|icon-.*\\.png).*)'],
+  // Todo menos los archivos estáticos (_next, íconos, logo, manifiesto, service worker, fuentes, etc.).
+  matcher: ['/((?!_next/static|_next/image|.*\\.(?:png|svg|jpg|jpeg|webp|gif|ico|js|css|txt|html|webmanifest|woff2?|map)$).*)'],
 };

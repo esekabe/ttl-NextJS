@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 import { CancelRegistrationButton, DataRequestButtons, LogoutButton, NotificationPreferences, PhoneForm } from '@/components/client/profile';
-import { ButtonLink, Card, EmptyState, Muted, SectionTitle } from '@/components/ui';
+import { ButtonLink, Card, EmptyState, Muted, PageTitle, SectionTitle } from '@/components/ui';
 import { formatDate } from '@/lib/dates';
 import { PRAYER_STATUS_LABELS, ROLE_LABELS, type PrayerStatus, type Role } from '@/lib/types';
 import { profile } from '@/server/auth';
@@ -41,8 +41,9 @@ export default async function PerfilPage() {
 
   return (
     <div className="space-y-4">
+      <PageTitle overline="Mi TTL / Mi perfil">Mi perfil</PageTitle>
       <Card>
-        <h1 className="text-xl font-bold">{me.name}</h1>
+        <h2 className="text-xl font-bold">{me.name}</h2>
         <Muted>{me.email}</Muted>
         <Muted>{roles.map((role) => ROLE_LABELS[role]).join(' · ')}</Muted>
         <div className="pt-2">

@@ -17,7 +17,7 @@ export default async function SolicitudesAdmin({ searchParams }: { searchParams:
   const items = await listDataRequests({ status, limit: 100 });
   return (
     <div className="space-y-4">
-      <PageTitle subtitle="Exportación o eliminación de datos según la Ley 25.326.">Solicitudes de datos</PageTitle>
+      <PageTitle overline="Gestión" subtitle="Exportación o eliminación de datos según la Ley 25.326.">Solicitudes de datos</PageTitle>
       <nav aria-label="Filtrar por estado" className="flex gap-2">
         <ChipLink href="/admin/solicitudes" selected={status === 'PENDIENTE'}>
           Pendientes

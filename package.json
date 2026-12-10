@@ -47,10 +47,5 @@
   "description": "TTL Comunidad: PWA, panel de administración y API (Next.js + Prisma + SQLite)",
   "engines": {
     "node": ">=22"
-  },
-  "allowScripts": {
-    "@prisma/engines@7.10.1": true,
-    "esbuild@0.28.2": true,
-    "prisma@7.10.1": true
   }
 }

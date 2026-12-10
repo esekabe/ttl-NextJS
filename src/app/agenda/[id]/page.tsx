@@ -5,8 +5,10 @@ import { notFound } from 'next/navigation';
 import { RegistrationPanel } from '@/components/client/registration-panel';
 import { Icon } from '@/components/icons';
 import { Badge } from '@/components/ui';
-import { formatDate } from '@/lib/dates';
+import { formatDate, isoDay } from '@/lib/dates';
 import { EVENT_KIND_LABELS, type EventKind } from '@/lib/types';
+import { hasRole } from '@/server/auth';
+import { RoleName } from '@/server/enums';
 import { HttpError } from '@/server/errors';
 import { getEvent, isRegistered } from '@/server/events';
 import { getCurrentUser } from '@/server/session';
@@ -34,12 +36,24 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
     ? await Promise.all([isRegistered(event.id, user.id), getPreferences(user.id)])
     : [false, null];
   const isFull = !registered && event.remaining === 0;
+  // Editores y administradores, o el líder que la organiza (la API vuelve a verificarlo al guardar).
+  const canEdit = !!user && (hasRole(user, RoleName.EDITOR, RoleName.ADMIN) || (hasRole(user, RoleName.LIDER) && event.organizerId === user.id));
+  const calendarHref = `/agenda?fecha=${isoDay(event.date)}`;
 
   return (
     <article className="space-y-4">
-      <Link href="/agenda" className="flex w-fit items-center gap-1 text-sm font-medium text-primary">
-        <Icon name="back" width={16} height={16} /> Agenda
-      </Link>
+      <div className="flex items-center justify-between gap-2">
+        <Link href={calendarHref} className="flex w-fit items-center gap-1 text-sm font-medium text-primary">
+          <Icon name="back" width={16} height={16} /> Agenda
+        </Link>
+        {canEdit ? (
+          <Link
+            href={`/admin/agenda/${event.id}?volver=${encodeURIComponent(`/agenda/${event.id}`)}`}
+            className="flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1.5 text-sm font-medium text-primary hover:bg-primary-light">
+            <Icon name="edit" width={16} height={16} /> Editar actividad
+          </Link>
+        ) : null}
+      </div>
       <div>
         <Badge>{EVENT_KIND_LABELS[event.kind as EventKind]}</Badge>
       </div>

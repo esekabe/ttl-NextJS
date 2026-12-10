@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 
 import { ResetPasswordForm } from '@/components/client/password-forms';
-import { ButtonLink, Muted, PageTitle } from '@/components/ui';
+import { AuthLayout } from '@/components/portal/auth-layout';
+import { ButtonLink } from '@/components/ui';
 
 export const metadata: Metadata = { title: 'Nueva contraseña', referrer: 'no-referrer' };
 
@@ -10,21 +11,16 @@ export default async function RestablecerPage({ searchParams }: { searchParams: 
   const { token } = await searchParams;
   if (!token) {
     return (
-      <div className="mx-auto max-w-md space-y-4">
-        <PageTitle>Enlace incompleto</PageTitle>
-        <Muted>Abrí el enlace completo que llegó a tu email, o pedí uno nuevo.</Muted>
+      <AuthLayout title="Enlace incompleto." subtitle="Abrí el enlace completo que llegó a tu email, o pedí uno nuevo.">
         <ButtonLink href="/recuperar" className="w-full">
           Pedir un enlace nuevo
         </ButtonLink>
-      </div>
+      </AuthLayout>
     );
   }
   return (
-    <div className="mx-auto max-w-md space-y-4">
-      <PageTitle subtitle="Usá al menos 8 caracteres. Al cambiarla se cierran tus sesiones abiertas en otros dispositivos.">
-        Elegí una nueva contraseña
-      </PageTitle>
+    <AuthLayout title="Elegí una nueva contraseña." subtitle="Usá al menos 8 caracteres. Al cambiarla se cierran tus sesiones abiertas en otros dispositivos.">
       <ResetPasswordForm token={token} />
-    </div>
+    </AuthLayout>
   );
 }

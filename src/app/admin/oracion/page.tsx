@@ -25,7 +25,7 @@ export default async function OracionAdmin({ searchParams }: { searchParams: Pro
 
   return (
     <div className="space-y-4">
-      <PageTitle subtitle="Las peticiones se muestran sin su texto. Sólo el equipo pastoral asignado puede leerlas.">Oración</PageTitle>
+      <PageTitle overline="Gestión" subtitle="Las peticiones se muestran sin su texto. Sólo el equipo pastoral asignado puede leerlas.">Peticiones de oración</PageTitle>
       <SectionTitle>Peticiones</SectionTitle>
       <nav aria-label="Filtrar por estado" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
         <ChipLink href="/admin/oracion" selected={!status}>

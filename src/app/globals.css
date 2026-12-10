@@ -1,32 +1,41 @@
 @import "tailwindcss";
+/* Estilos de la maqueta TTL Córdoba v7. En la capa "components": las utilidades de Tailwind pueden ajustarlos. */
+@import "./ttl-site.css" layer(components);
+@import "./ttl-portal.css" layer(components);
 
-/* Paleta provisional (la misma de la app móvil): reemplazar con la identidad visual validada por TTL. */
+/* Identidad visual de la maqueta TTL Córdoba v7: monocromática, tipografía Barlow. */
 @theme {
-  --color-primary: #1f3a5f;
-  --color-primary-light: #e8eef6;
-  --color-accent: #c98a1b;
-  --color-background: #f6f6f4;
+  --color-primary: #111111;
+  --color-primary-light: #ececec;
+  --color-accent: #555555;
+  --color-background: #f4f4f4;
   --color-surface: #ffffff;
-  --color-text: #1c1c1e;
-  --color-muted: #5f6670;
-  --color-border: #e2e4e8;
-  --color-danger: #b42318;
-  --color-success: #067647;
-  --radius-card: 12px;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --color-text: #252525;
+  --color-muted: #727272;
+  --color-border: #e0e0e0;
+  --color-danger: #a3271c;
+  --color-success: #2f6b3f;
+  --radius-card: 17px;
+  --font-sans: var(--font-barlow), Arial, sans-serif;
 }
 
 html {
   -webkit-text-size-adjust: 100%;
 }
 
-body {
-  background: var(--color-background);
-  color: var(--color-text);
+:root {
+  --font-barlow: 'Barlow';
 }
 
-/* Foco visible para navegación con teclado (accesibilidad). */
+body {
+  margin: 0;
+  background: var(--color-background);
+  color: var(--color-text);
+  font-family: var(--font-barlow), Arial, sans-serif;
+}
+
+/* Foco visible para navegación con teclado (accesibilidad), como en la maqueta. */
 :focus-visible {
-  outline: 3px solid var(--color-accent);
-  outline-offset: 2px;
+  outline: 3px solid #8a8a8a;
+  outline-offset: 3px;
 }

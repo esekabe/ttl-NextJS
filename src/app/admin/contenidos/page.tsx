@@ -28,7 +28,7 @@ export default async function ContenidosAdmin() {
   }));
   return (
     <div className="space-y-4">
-      <PageTitle>Contenidos</PageTitle>
+      <PageTitle overline="Gestión">Comunicaciones y contenido</PageTitle>
       <ContentLists sermons={sermons} news={posts} />
     </div>
   );

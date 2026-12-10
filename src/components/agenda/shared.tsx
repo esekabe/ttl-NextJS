@@ -12,39 +12,18 @@ export type CalEvent = {
   capacity: number;
   remaining: number;
   registered: boolean;
+  /** Si la persona puede editarla: editores y administradores, o el líder que la organiza. */
+  canEdit: boolean;
 };
 
 export const ALL_KINDS: EventKind[] = ['REUNION', 'EVENTO', 'CONFERENCIA'];
 
-// Un color por tipo de actividad, como los calendarios de Google. Clases completas para que Tailwind las detecte.
-export const KIND_STYLES: Record<EventKind, { label: string; dot: string; solid: string; soft: string; border: string; bar: string; text: string }> = {
-  REUNION: {
-    label: 'Reuniones',
-    dot: 'bg-[#3B6FB6]',
-    solid: 'bg-[#3B6FB6] text-white',
-    soft: 'bg-[#3B6FB6]/12 text-[#244a80]',
-    border: 'border-[#3B6FB6]',
-    bar: 'border-l-[#3B6FB6]',
-    text: 'text-[#3B6FB6]',
-  },
-  EVENTO: {
-    label: 'Eventos',
-    dot: 'bg-[#C98A1B]',
-    solid: 'bg-[#C98A1B] text-white',
-    soft: 'bg-[#C98A1B]/15 text-[#7a5200]',
-    border: 'border-[#C98A1B]',
-    bar: 'border-l-[#C98A1B]',
-    text: 'text-[#a26d10]',
-  },
-  CONFERENCIA: {
-    label: 'Conferencias',
-    dot: 'bg-[#7B4FA0]',
-    solid: 'bg-[#7B4FA0] text-white',
-    soft: 'bg-[#7B4FA0]/12 text-[#58357a]',
-    border: 'border-[#7B4FA0]',
-    bar: 'border-l-[#7B4FA0]',
-    text: 'text-[#7B4FA0]',
-  },
+// Paleta monocromática de la maqueta v7: cada tipo de actividad es un tono de gris.
+// Las actividades en las que estás inscripto llevan ✓.
+export const KIND_STYLES: Record<EventKind, { label: string; chip: string; dot: string }> = {
+  REUNION: { label: 'Reuniones', chip: 'bg-[#292929] border-[#292929] text-white', dot: 'bg-[#292929]' },
+  EVENTO: { label: 'Eventos', chip: 'bg-[#5a5a5a] border-[#5a5a5a] text-white', dot: 'bg-[#5a5a5a]' },
+  CONFERENCIA: { label: 'Conferencias', chip: 'bg-[#8c8c8c] border-[#8c8c8c] text-white', dot: 'bg-[#8c8c8c]' },
 };
 
 export function seatsLabel(event: CalEvent): string {
@@ -70,4 +49,13 @@ export function agendaHref(state: { view: View; day: string; kinds: EventKind[] 
 export function toggleKind(kinds: EventKind[], kind: EventKind): EventKind[] {
   const next = kinds.includes(kind) ? kinds.filter((k) => k !== kind) : [...kinds, kind];
   return ALL_KINDS.filter((k) => next.includes(k));
+}
+
+// Enlaces al panel de administración que vuelven a la agenda (al mismo día) al guardar.
+export function createHref(day: string, returnTo: string, time?: string): string {
+  return `/admin/agenda/nueva?fecha=${day}${time ? `&hora=${time}` : ''}&volver=${encodeURIComponent(returnTo)}`;
+}
+
+export function editHref(id: string, returnTo: string): string {
+  return `/admin/agenda/${id}?volver=${encodeURIComponent(returnTo)}`;
 }

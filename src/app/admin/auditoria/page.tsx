@@ -17,7 +17,7 @@ export default async function AuditoriaAdmin({ searchParams }: { searchParams: P
   const logs = await listAudit({ action, limit: 100 });
   return (
     <div className="space-y-4">
-      <PageTitle>Auditoría</PageTitle>
+      <PageTitle overline="Gestión">Seguimiento</PageTitle>
       <form className="flex flex-col gap-3 sm:flex-row sm:items-end" role="search">
         <div className="flex-1 space-y-1.5">
           <label htmlFor="accion" className="block text-sm font-semibold">
